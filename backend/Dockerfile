@@ -1,4 +1,5 @@
-FROM golang:1.22-alpine AS build
+FROM golang:1.25.2-alpine AS build
+RUN apk add --no-cache build-base sqlite-dev
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download

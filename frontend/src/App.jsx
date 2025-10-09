@@ -1,34 +1,82 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
 import './App.css'
+import UploadSnapshot from './components/UploadSnapshot'
+import HostList from './components/HostList'
+import SnapshotHistory from './components/SnapshotHistory'
+import DiffViewer from './components/DiffViewer'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [selectedHost, setSelectedHost] = useState('')
+  const [selectedSnapshots, setSelectedSnapshots] = useState([])
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
+
+  const handleUploadSuccess = () => setRefreshTrigger((prev) => prev + 1)
+
+  const handleHostSelect = (host) => {
+    setSelectedHost(host)
+    setSelectedSnapshots([])
+  }
+
+  const handleSnapshotSelect = (snapshot) => {
+    setSelectedSnapshots((prev) => {
+      const exists = prev.find((s) => s.id === snapshot.id)
+      if (exists) return prev.filter((s) => s.id !== snapshot.id)
+      if (prev.length >= 2) return [prev[1], snapshot]
+      return [...prev, snapshot]
+    })
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="app">
+      {/* Header Card */}
+      <div className="header-card">
+        <div className="header-content">
+          <h1 className="header-title">HOST DIFF TOOL</h1>
+        </div>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
+
+      {/* Main Content */}
+      <div className="main-grid">
+        {/* Left Column */}
+        <div className="column">
+          {/* Upload Section */}
+          <div className="card">
+            <h2 className="card-title">UPLOAD SNAPSHOT</h2>
+            <UploadSnapshot onUploadSuccess={handleUploadSuccess} />
+          </div>
+
+          {/* Hosts Section */}
+          <div className="card">
+            <h2 className="card-title">HOSTS</h2>
+            <HostList onHostSelect={handleHostSelect} refreshTrigger={refreshTrigger} />
+          </div>
+        </div>
+
+        {/* Right Column */}
+        <div className="column">
+          {/* Snapshots Section */}
+          <div className="card">
+            <h2 className="card-title">
+              {selectedHost ? `SNAPSHOTS FOR ${selectedHost.toUpperCase()}` : 'SNAPSHOTS'}
+            </h2>
+            <SnapshotHistory
+              selectedHost={selectedHost}
+              onSnapshotSelect={handleSnapshotSelect}
+              selectedSnapshots={selectedSnapshots}
+            />
+          </div>
+
+          {/* Diff Section */}
+          <div className="card">
+            <h2 className="card-title">DIFF COMPARISON</h2>
+            <DiffViewer
+              selectedHost={selectedHost}
+              selectedSnapshots={selectedSnapshots}
+            />
+          </div>
+        </div>
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    </div>
   )
 }
 
