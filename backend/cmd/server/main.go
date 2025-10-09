@@ -9,6 +9,7 @@ import (
 	"os"
 	"time"
 
+	"backend/internal/db"
 	api "backend/internal/http"
 	"backend/internal/store"
 
@@ -21,19 +22,19 @@ func main() {
 	dbPath := getEnv("HOSTDIFF_DB", "./hostdiff.db")
 
 	// Initialize SQLite database
-	db, err := sql.Open("sqlite3", dbPath)
+	database, err := sql.Open("sqlite3", dbPath)
 	if err != nil {
 		log.Fatalf("failed to open database: %v", err)
 	}
-	defer db.Close()
+	defer database.Close()
 
 	// Create database schema if it doesn't exist
-	if err := initDB(db); err != nil {
+	if err := db.InitSchema(database); err != nil {
 		log.Fatalf("failed to initialize database: %v", err)
 	}
 
 	// Initialize store and handlers
-	sqliteStore := store.NewSQLiteStore(db)
+	sqliteStore := store.NewSQLiteStore(database)
 	handler := api.NewHandler(sqliteStore)
 	router := api.NewRouter(handler)
 
@@ -59,23 +60,3 @@ func getEnv(key, fallback string) string {
 	}
 	return fallback
 }
-
-// initDB creates the database schema if it doesn't exist
-func initDB(db *sql.DB) error {
-	schema := `
-		CREATE TABLE IF NOT EXISTS snapshots (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			host TEXT NOT NULL,
-			timestamp TEXT NOT NULL,
-			os TEXT,
-			raw_json TEXT NOT NULL,
-			UNIQUE(host, timestamp)
-		);
-		CREATE INDEX IF NOT EXISTS idx_snapshots_host ON snapshots(host);
-		CREATE INDEX IF NOT EXISTS idx_snapshots_timestamp ON snapshots(timestamp);
-	`
-	_, err := db.Exec(schema)
-	return err
-}
-
-

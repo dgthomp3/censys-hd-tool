@@ -110,6 +110,7 @@ Given more time, the following improvements would be valuable:
 - **Search & Filter**: Find hosts by IP or filter snapshots by date range
 - **Export Results**: Download diff reports as CSV or JSON
 - **Better Error Handling**: More specific error messages and recovery suggestions
+- **Proper Unique IDs**: Apply More Unique IDs as opposed to going in order
 
 ### User Experience Improvements
 - **Visual Diff Display**: Color-coded side-by-side comparison view

@@ -1,10 +1,16 @@
 import { useState, useEffect } from 'react';
 
+/**
+ * Component that displays a list of all hosts with their snapshot counts.
+ * Refreshes automatically when new snapshots are uploaded.
+ */
 export default function HostList({ onHostSelect, refreshTrigger }) {
+  // Component state for hosts data and loading states
   const [hosts, setHosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Fetch hosts from the API
   const fetchHosts = async () => {
     try {
       setLoading(true);
@@ -24,6 +30,7 @@ export default function HostList({ onHostSelect, refreshTrigger }) {
     }
   };
 
+  // Fetch hosts on component mount and when refresh is triggered
   useEffect(() => {
     fetchHosts();
   }, [refreshTrigger]);
